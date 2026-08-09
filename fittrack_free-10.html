@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitTrack Free — Diet & Gym Tracker</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#687386;--accent:#4f46e5;--accent2:#06b6d4;--line:#e5e7eb;--good:#15803d}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,#111827,#312e81);color:white;padding:28px 18px}
+.wrap{max-width:1100px;margin:auto}.brand{display:flex;align-items:center;justify-content:space-between;gap:15px}.brand h1{margin:0;font-size:28px}.brand span{opacity:.8}
+nav{display:flex;gap:8px;overflow:auto;margin-top:22px}nav button{border:0;border-radius:10px;padding:11px 15px;background:#ffffff18;color:white;cursor:pointer;font-weight:700}nav button.active{background:white;color:#312e81}
+main{padding:24px 18px}.tab{display:none}.tab.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 18px #11182708}
+h2,h3{margin-top:0}.muted{color:var(--muted)} label{font-size:13px;font-weight:700;display:block;margin:10px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #d5d9e2;border-radius:10px;background:white;font:inherit}
+button.primary{background:var(--accent);color:white;border:0;border-radius:10px;padding:11px 15px;font-weight:800;cursor:pointer;margin-top:12px}
+button.secondary{background:#eef2ff;color:#3730a3;border:0;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer}
+.stat{font-size:25px;font-weight:900}.pill{display:inline-block;background:#eef2ff;color:#3730a3;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:800;margin:3px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:14px}
+.machine{display:flex;flex-direction:column;gap:8px}.machine .emoji{font-size:34px}.machine strong{font-size:18px}
+.notice{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px;color:#9a3412;font-size:13px;margin-bottom:16px}
+.empty{text-align:center;padding:20px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding:28px;font-size:13px}
+@media(max-width:600px){.brand{align-items:flex-start;flex-direction:column}.brand h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+  <div class="brand"><div><h1>🏋️ FitTrack Free</h1><span>Simple diet + gym machine tracker</span></div><span>100% browser-based</span></div>
+  <nav>
+    <button class="active" onclick="showTab('dashboard',this)">Dashboard</button>
+    <button onclick="showTab('diet',this)">🍎 Diet</button>
+    <button onclick="showTab('machines',this)">🏋️ Machines</button>
+    <button onclick="showTab('workout',this)">📋 Workout Log</button>
+  </nav>
+</div>
+</header>
+
+<main class="wrap">
+<section id="dashboard" class="tab active">
+<div class="notice">For teens and adults, food needs can vary a lot. This app is for learning and logging meals—not for restrictive dieting or trying to hit very low calorie targets.</div>
+<div class="grid">
+ <div class="card"><h3>Today's food</h3><div class="stat" id="dashCalories">0 kcal</div><div class="muted">Logged calories (optional)</div></div>
+ <div class="card"><h3>Protein logged</h3><div class="stat" id="dashProtein">0 g</div><div class="muted">From foods you entered</div></div>
+ <div class="card"><h3>Workout sets</h3><div class="stat" id="dashSets">0</div><div class="muted">Saved workout sets</div></div>
+</div>
+<br>
+<div class="card"><h2>Quick start</h2><p class="muted">Add meals in Diet, explore machine instructions in Machines, then record sets in Workout Log.</p></div>
+</section>
+
+<section id="diet" class="tab">
+<div class="grid">
+<div class="card">
+<h2>Add a meal</h2>
+<label>Food / meal name</label><input id="foodName" placeholder="e.g. Rice + dal">
+<label>Calories (optional)</label><input id="foodKcal" type="number" min="0" placeholder="e.g. 450">
+<label>Protein (g, optional)</label><input id="foodProtein" type="number" min="0" step=".1" placeholder="e.g. 16">
+<label>Meal</label><select id="mealType"><option>Breakfast</option><option>Lunch</option><option>Snack</option><option>Dinner</option></select>
+<button class="primary" onclick="addFood()">Add to today</button>
+</div>
+<div class="card">
+<h2>Today's totals</h2><div class="stat" id="totalKcal">0 kcal</div><p class="muted">Calories logged</p>
+<div class="stat" id="totalProtein">0 g</div><p class="muted">Protein logged</p>
+<button class="secondary" onclick="clearFoods()">Clear today's food</button>
+</div>
+</div>
+<br>
+<div class="card"><h2>Food log</h2><div id="foodTable"></div></div>
+</section>
+
+<section id="machines" class="tab">
+<div class="card">
+<h2>Gym machine guide</h2>
+<p class="muted">Start light, learn the movement, keep controlled form, and ask a qualified trainer for help when a machine is unfamiliar.</p>
+<input id="machineSearch" placeholder="Search chest, legs, back, shoulders..." oninput="renderMachines()">
+</div><br>
+<div class="grid" id="machineGrid"></div>
+</section>
+
+<section id="workout" class="tab">
+<div class="grid">
+<div class="card">
+<h2>Record a set</h2>
+<label>Machine / exercise</label><select id="exercise"></select>
+<label>Weight used (kg)</label><input id="setWeight" type="number" min="0" step=".5">
+<label>Reps</label><input id="setReps" type="number" min="1">
+<button class="primary" onclick="addSet()">Save set</button>
+</div>
+<div class="card">
+<h2>Training note</h2>
+<label>Note</label><input id="workoutNote" placeholder="e.g. Felt comfortable today">
+<p class="muted">Use a weight that you can control safely. Increase gradually rather than chasing a number.</p>
+</div>
+</div>
+<br><div class="card"><h2>Today's workout</h2><div id="workoutTable"></div></div>
+</section>
+</main>
+<footer>FitTrack Free • Your entries stay in this browser using local storage.</footer>
+
+<script>
+const machines=[
+{name:"Chest Press",muscle:"Chest • triceps • shoulders",how:"Sit with your back supported. Set the handles around mid-chest height. Press forward smoothly, then return with control.",tips:"Keep shoulders supported; don't lock your elbows aggressively."},
+{name:"Lat Pulldown",muscle:"Upper back • biceps",how:"Sit tall, secure your thighs, pull the bar toward the upper chest, then slowly return.",tips:"Avoid swinging or pulling the bar behind your neck."},
+{name:"Seated Cable Row",muscle:"Mid-back • biceps",how:"Sit upright, brace your feet, pull the handle toward your torso, then control the return.",tips:"Keep your spine neutral instead of rounding hard."},
+{name:"Leg Press",muscle:"Quads • glutes • hamstrings",how:"Place feet comfortably on the platform, lower the sled under control, then press through your feet.",tips:"Use a range of motion you can control; never sacrifice form for load."},
+{name:"Leg Extension",muscle:"Quadriceps",how:"Sit with the pad across the lower shin. Extend the knees smoothly and lower slowly.",tips:"Use a comfortable range and controlled tempo."},
+{name:"Leg Curl",muscle:"Hamstrings",how:"Align the machine's pivot with your knee and curl the pad toward you under control.",tips:"Keep hips supported and avoid jerking."},
+{name:"Shoulder Press",muscle:"Shoulders • triceps",how:"Set the seat so handles start around shoulder level. Press upward smoothly and return slowly.",tips:"Keep your back supported and stop if you feel sharp pain."},
+{name:"Cable Crossover",muscle:"Chest • shoulders",how:"Stand balanced, hold the handles, and bring the arms together with a controlled motion.",tips:"Use a light load while learning the path."},
+{name:"Assisted Pull-Up",muscle:"Back • biceps",how:"Choose assistance, secure your knees/feet as designed, and pull your body upward with control.",tips:"Don't bounce or swing."},
+{name:"Smith Machine Squat",muscle:"Legs • glutes",how:"Set the bar safely, position your feet comfortably, squat with control, then stand smoothly.",tips:"Ask a trainer to check setup before your first attempt."}
+];
+let foods=JSON.parse(localStorage.getItem("foods")||"[]");
+let sets=JSON.parse(localStorage.getItem("sets")||"[]");
+
+function showTab(id,btn){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');}
+function today(){return new Date().toISOString().slice(0,10)}
+function addFood(){
+ const name=document.getElementById("foodName").value.trim(); if(!name)return alert("Enter a food or meal name.");
+ foods.push({date:today(),name,kcal:+document.getElementById("foodKcal").value||0,protein:+document.getElementById("foodProtein").value||0,meal:document.getElementById("mealType").value});
+ localStorage.setItem("foods",JSON.stringify(foods));["foodName","foodKcal","foodProtein"].forEach(id=>document.getElementById(id).value="");renderAll();
+}
+function clearFoods(){foods=foods.filter(x=>x.date!==today());localStorage.setItem("foods",JSON.stringify(foods));renderAll();}
+function addSet(){
+ const ex=document.getElementById("exercise").value, weight=+document.getElementById("setWeight").value, reps=+document.getElementById("setReps").value;
+ if(!weight||!reps)return alert("Enter weight and reps.");
+ sets.push({date:today(),ex,weight,reps});localStorage.setItem("sets",JSON.stringify(sets));document.getElementById("setWeight").value="";document.getElementById("setReps").value="";renderAll();
+}
+function renderDiet(){
+ const t=foods.filter(x=>x.date===today()), kcal=t.reduce((a,b)=>a+b.kcal,0), protein=t.reduce((a,b)=>a+b.protein,0);
+ document.getElementById("totalKcal").textContent=kcal+" kcal";document.getElementById("totalProtein").textContent=protein.toFixed(1)+" g";
+ document.getElementById("dashCalories").textContent=kcal+" kcal";document.getElementById("dashProtein").textContent=protein.toFixed(1)+" g";
+ document.getElementById("foodTable").innerHTML=t.length?`<table><tr><th>Meal</th><th>Food</th><th>kcal</th><th>Protein</th></tr>${t.map(x=>`<tr><td>${x.meal}</td><td>${x.name}</td><td>${x.kcal}</td><td>${x.protein} g</td></tr>`).join("")}</table>`:`<div class="empty">No meals logged today.</div>`;
+}
+function renderMachines(){
+ const q=document.getElementById("machineSearch").value.toLowerCase();
+ const list=machines.filter(m=>(m.name+m.muscle+m.how).toLowerCase().includes(q));
+ document.getElementById("machineGrid").innerHTML=list.map(m=>`<div class="card machine"><div class="emoji">🏋️</div><strong>${m.name}</strong><span class="pill">${m.muscle}</span><p><b>How:</b> ${m.how}</p><p class="muted"><b>Tip:</b> ${m.tips}</p></div>`).join("");
+ document.getElementById("exercise").innerHTML=machines.map(m=>`<option>${m.name}</option>`).join("");
+}
+function renderWorkout(){
+ const t=sets.filter(x=>x.date===today());document.getElementById("dashSets").textContent=t.length;
+ document.getElementById("workoutTable").innerHTML=t.length?`<table><tr><th>Exercise</th><th>Weight</th><th>Reps</th></tr>${t.map(x=>`<tr><td>${x.ex}</td><td>${x.weight} kg</td><td>${x.reps}</td></tr>`).join("")}</table>`:`<div class="empty">No sets logged today.</div>`;
+}
+function renderAll(){renderDiet();renderMachines();renderWorkout()}
+renderAll();
+</script>
+</body>
+</html>
